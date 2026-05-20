@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        canvas { border: 2px solid #333; background: #f9f9f9; border-radius: 8px; }
+        .controls { margin-top: 20px; display: flex; gap: 20px; }
+    </style>
+</head>
+<body>
+    <h2>Simulazione Legge di Ohm (I = V/R)</h2>
+    <canvas id="circuitCanvas" width="500" height="300"></canvas>
+    <div class="controls">
+        <label>Tensione (V): <input type="range" id="vRange" min="1" max="24" value="12"></label>
+        <label>Resistenza (R): <input type="range" id="rRange" min="10" max="100" value="50"></label>
+    </div>
+    <h3 id="result">Corrente (I): 0.24 A</h3>
+
+    <script>
+        const canvas = document.getElementById('circuitCanvas');
+        const ctx = canvas.getContext('2d');
+        const vInput = document.getElementById('vRange');
+        const rInput = document.getElementById('rRange');
+        const resultText = document.getElementById('result');
+        let particles = [];
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let V = parseFloat(vInput.value);
+            let R = parseFloat(rInput.value);
+            let I = V / R;
+            resultText.innerText = `Corrente (I): ${I.toFixed(2)} A`;
+
+            // Disegna il rettangolo del circuito
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 5;
+            ctx.strokeRect(100, 50, 300, 200);
+
+            // Genera particelle in base alla corrente
+            if (Math.random() < I * 0.5) {
+                particles.push({x: 100, y: 50, speed: I * 5});
+            }
+
+            // Muovi e disegna particelle
+            particles.forEach((p, index) => {
+                ctx.fillStyle = 'blue';
+                ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2); ctx.fill();
+                
+                if (p.x < 400 && p.y === 50) p.x += p.speed;
+                else if (p.x >= 400 && p.y < 250) p.y += p.speed;
+                else if (p.y >= 250 && p.x > 100) p.x -= p.speed;
+                else if (p.x <= 100 && p.y > 50) p.y -= p.speed;
+                else particles.splice(index, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
